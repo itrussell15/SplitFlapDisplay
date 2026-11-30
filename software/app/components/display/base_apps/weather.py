@@ -160,6 +160,16 @@ class TemperatureApp(DisplayItem):
         self.logger.info(f"Temp - {final}")
         return helper.center_row(row_value=row_value, fill_value="BLANK", text=final)
 
+    def get_overview(self, overview: str, helper: DisplayHelper, row_value: int) -> str:
+        fill = "BLANK"
+        if "RAIN" in overview and "UMBRELLA" in helper.available_flap_keys:
+            self.logger.info("Adding umbrella to text")
+            fill = "UMBRELLA"
+
+        if "SUN" in overview and "SUN" in helper.available_flap_keys:
+            self.logger.info("Adding sun to text")
+            fill = "SUN" 
+        return helper.center_row(text=overview, row_value=row_value, fill_value=fill)
 
     def update(self, display_info: DisplayInfo) -> DisplayItemUpdate:
         helper = DisplayHelper(display_info)
@@ -177,7 +187,8 @@ class TemperatureApp(DisplayItem):
             row_value = 2
         )
         flaps.update(temp_data)
-        description = helper.center_row(text=weather.overview.upper(), row_value=3, fill_value="BLANK")
+
+        description = self.get_overview(weather.overview.upper(), helper, row_value=3)
         flaps.update(description)
 
         return DisplayItemUpdate(flaps=flaps)

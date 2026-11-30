@@ -6,15 +6,15 @@ from typing import Dict, List, Tuple
 
 from .bus_controller import BusController
 from .flaps import Flap
-from .module_controller import ModuleController, ModuleInfo
+from .module_controller import ModuleController, ModuleInfo, NUM_POSITIONS
 from utils import Range
-
 
 @dataclass
 class DisplayInfo:
     rows: int
     columns: int
     modules: List[ModuleInfo]
+    num_flaps: int
 
     @property
     def row_range(self) -> Range:
@@ -183,7 +183,8 @@ class DisplayController:
         return DisplayInfo(
             rows=rows,
             columns=cols,
-            modules=[i.info for i in self.modules.values()]
+            modules=[i.info for i in self.modules.values()],
+            num_flaps=NUM_POSITIONS
         )
 
     @property

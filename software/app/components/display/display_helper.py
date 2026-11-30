@@ -2,7 +2,8 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from control.source.display_controller import DisplayInfo
-from utils import Range
+from app.components.database.split_flap_database import SplitFlapDatabase
+from utils import Range, get_database_path
 
 class DisplayRenderError(Exception):
     def __init__(self, error: str) -> None:
@@ -20,8 +21,11 @@ class DisplayHelper:
         self._info = display_info
         self._default_position = default_flap_position
         self._default_key = default_flap_key
+        self._db = SplitFlapDatabase(
+            database_file=get_database_path(),
+            num_flaps=display_info.num_flaps
+        )
         
-
     def default_fill(
         self,
         fill_value: Union[int, str],
@@ -72,7 +76,6 @@ class DisplayHelper:
 
         return output
 
-
     def center_rows(self, rows: List[str], fill_value: str = "BLANK") -> Dict[Tuple[int, int], str]:
         if not isinstance(rows, list):
             raise TypeError(f"Expected rows to be list, got {type(rows).__name__}")
@@ -111,6 +114,11 @@ class DisplayHelper:
 
         return output
 
+    def glyph_lookup(self, key: str) -> str:
+        with self._db.connect() as db:
+            flap = db.get_flap_data_by_key(key)
+        return flap.glyph
+
     def _default_fill(self, value: Any, rows: Range, columns: Range, skip_values: Optional[List[Tuple[int, int]]] = None) -> Dict[Tuple[int, int], Any]:
         if skip_values is None:
             skip_values = []
@@ -122,4 +130,10 @@ class DisplayHelper:
                 if location in skip_values:
                     continue
                 output[(row, column)] = value
+        return output
+
+    @property
+    def available_flap_keys(self) -> List[str]:
+        with self._db.connect() as db:
+            output = [i.key for i in db.get_flaps().flaps.values()]
         return output
