@@ -56,8 +56,8 @@ class DisplayItem(PlaylistItem):
     @abstractmethod
     def trigger_factory(cls, callback: Callable[[], None]) -> Trigger: ...
 
-    @abstractmethod
-    def should_update(self) -> bool: ... 
+    def should_update(self) -> bool: 
+        raise NotImplemetedError("This function has not been implemented and only should if using PollingTrigger")
 
     def __repr__(self) -> str:
         return f"DisplayPlaylistItem({self._name})"

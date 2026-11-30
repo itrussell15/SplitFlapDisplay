@@ -50,7 +50,7 @@ class DateTimeApp(DisplayItem):
         """
         This function only gets hit if `should_update` evaluates to True
         """
-        self.logger("Update triggered")
+        self.logger.info("Update triggered")
         helper = DisplayHelper(display_info)
         self.logger.info(f"Final display output - {self._current_output}")
         flaps = helper.center_text(self._current_output.upper())
