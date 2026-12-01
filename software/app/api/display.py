@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Tuple
 import app.api.common as common
 import app.api.models.requests as reqs
 from app.api.models.common import Location
-from app.api.rate import RateLimited
 from app.api.dependencies import get_display
 import app.api.models.responses as resps
 from app.api.models.common import AverageLatencyResponse
@@ -166,9 +165,6 @@ def move_all_to_position(position: int, display=Depends(get_display)) -> Dict[st
 def move_to_positions(
     positions: reqs.DisplayPositionRequest, display=Depends(get_display)
 ):
-    # if rate_limiter.is_active:
-    #     raise RateLimited(target_time=rate_limiter.target_time)
-
     request_data = {}
     for request in positions.module_requests:
         if not ModuleController.is_valid_position(request.position):

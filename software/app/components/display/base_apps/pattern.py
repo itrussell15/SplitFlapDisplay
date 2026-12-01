@@ -7,7 +7,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent.parent))
 
 from app.components.core.trigger import IntervalTrigger, PollingTrigger, Trigger
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.display_helper import DisplayHelper
 from app.components.display.display_item import (
     DisplayItem,

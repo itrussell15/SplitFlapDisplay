@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from app.components.core.trigger import IntervalTrigger, ManualTrigger, OneShotTrigger, PollingTrigger
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.display_item import DisplayItem, DisplayItemType, DisplayItemUpdate
 from app.components.test.test_interval_trigger import ControlledTimer
 from control.source.display_controller import DisplayInfo

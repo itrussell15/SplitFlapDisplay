@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from app.components.core.trigger import OneShotTrigger
-from app.components.core.updater import TimeStatus, UpdateFrequency
+from app.components.core.timing import TimeStatus, UpdateFrequency
 from app.components.test.test_interval_trigger import ControlledTimer
 
 

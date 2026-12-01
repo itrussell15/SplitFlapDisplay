@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.display_item import DisplayItem
 from pydantic import BaseModel
 

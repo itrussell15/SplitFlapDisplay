@@ -14,7 +14,6 @@ from app.api import (
     display,
     base,
     module,
-    rate,
     apps,
     playlist,
     static_items,

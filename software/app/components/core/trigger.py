@@ -7,8 +7,7 @@ import threading
 import time
 from typing import Callable, Optional
 
-from .updater import TimeStatus, UpdateFrequency
-
+from .timing import TimeStatus, UpdateFrequency
 
 class Trigger(ABC):
     """Define when a callback may run without knowing what that callback does.
@@ -77,7 +76,7 @@ class ManualTrigger(Trigger):
 
 
 class IntervalTrigger(Trigger):
-    """Repeatedly invoke a callback using chained timers, like TimeBasedUpdater.
+    """Repeatedly invoke a callback using chained timers.
 
     ``frequency`` is an UpdateFrequency with a positive, finite interval.
     The first callback runs after one interval; the next timer starts after
@@ -268,7 +267,7 @@ class PollingTrigger(IntervalTrigger):
     Polling continues during cooldown, but true results are discarded without
     extending it. The next true result after expiry starts a new cooldown.
     TimeStatus tracks the cooldown's start, end, elapsed and remaining time,
-    using the same wall-clock timestamps as the existing updater.
+    using the same wall-clock timestamps as scheduling types.
     Cooldown persists across stop/restart; configuration changes apply to the
     next accepted result. None disables cooldown.
 
@@ -294,11 +293,12 @@ class PollingTrigger(IntervalTrigger):
                 raise TypeError("cooldown must be an UpdateFrequency or None")
             if not math.isfinite(cooldown.interval) or cooldown.interval <= 0:
                 raise ValueError("cooldown interval must be positive and finite")
-        
+
+        self._evaluation = None
         self._cooldown = cooldown
         self._cooldown_status: Optional[TimeStatus] = None
 
-    def add_evaulation(self, evaluation: Callable[[], bool]) -> None:
+    def add_evaluation(self, evaluation: Callable[[], bool]) -> None:
         if not callable(evaluation):
             raise TypeError("evaluation must be callable")
         self._evaluation = evaluation

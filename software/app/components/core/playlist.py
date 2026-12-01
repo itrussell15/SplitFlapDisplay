@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Union
 
 from .trigger import OneShotTrigger, Trigger
-from .updater import TimeStatus, UpdateFrequency
+from .timing import TimeStatus, UpdateFrequency
 
 
 class PlaylistEmptyError(Exception):

@@ -15,7 +15,7 @@ from app.api.models.playlist import (
 from app.api.models.static_items import StaticItem
 from app.components.core.app_loader import AppNotAvailable
 from app.components.core.playlist import PlaylistEntry, PlaylistItem
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.playlist import DisplayPlaylist
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import ValidationError

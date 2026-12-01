@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from app.components.core.app_loader import AppLoader
 from app.components.core.playlist import Playlist, PlaylistEntry
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.display_item import DisplayItem
 from control.source.display_controller import DisplayInfo
 

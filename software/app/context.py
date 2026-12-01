@@ -15,7 +15,6 @@ from app.components.core.flap_resolver import FlapResolver
 from app.components.display.playlist import DisplayPlaylist
 from app.components.database.split_flap_database import SplitFlapDatabase
 from app.components.display.display_item import DisplayItem
-from app.components.core.rate_limiter import RateLimiter
 import utils
 
 

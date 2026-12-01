@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from app.components.core.app_loader import AppLoader
 from app.components.core.playlist import Playlist, PlaylistEntry
 from app.components.core.trigger import IntervalTrigger, ManualTrigger, PollingTrigger
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.base_apps.clock import DateTimeApp
 from app.components.display.base_apps.static import StaticDisplayItem
 from app.components.display.base_apps.weather import TemperatureApp

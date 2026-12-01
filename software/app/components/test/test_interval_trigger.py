@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from app.components.core.trigger import IntervalTrigger
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 
 
 class ControlledTimer:

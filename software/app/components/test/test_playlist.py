@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from app.components.core.playlist import Playlist, PlaylistEmptyError, PlaylistEntry, PlaylistItem
 from app.components.core.trigger import IntervalTrigger, ManualTrigger, OneShotTrigger
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.test.test_interval_trigger import ControlledTimer
 
 

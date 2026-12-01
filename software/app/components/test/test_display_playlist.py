@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from app.components.core.playlist import PlaylistEmptyError, PlaylistEntry
-from app.components.core.updater import UpdateFrequency
+from app.components.core.timing import UpdateFrequency
 from app.components.display.base_apps.static import StaticDisplayItem
 from app.components.display.display_item import DisplayItem
 from app.components.display.playlist import DisplayPlaylist

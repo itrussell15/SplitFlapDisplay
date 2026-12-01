@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from app.components.core.playlist import PlaylistItem
 from app.components.core.trigger import PollingTrigger
-from app.components.core.updater import TimeStatus, UpdateFrequency
+from app.components.core.timing import TimeStatus, UpdateFrequency
 from app.components.test.test_interval_trigger import ControlledTimer
 
 
