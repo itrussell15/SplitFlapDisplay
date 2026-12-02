@@ -20,7 +20,7 @@ from control.source.display_controller import DisplayInfo
 class PatternApp(DisplayItem):
 
     description = "Pattern Generator"
-    app_image = "static/images/clock-icon.png"
+    app_image = "static/images/pattern.png"
 
     @classmethod
     def trigger_factory(cls, callback: Callable[[], None]) -> Trigger:

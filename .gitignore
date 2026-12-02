@@ -242,5 +242,6 @@ software/app/frontend/static/node_modules
 # Database Files
 *.db
 
-# Allow Env Example
+# User Defined
 !.env.example
+!.github/
