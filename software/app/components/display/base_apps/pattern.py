@@ -24,7 +24,7 @@ class PatternApp(DisplayItem):
 
     @classmethod
     def trigger_factory(cls, callback: Callable[[], None]) -> Trigger:
-        return IntervalTrigger(callback, frequency=UpdateFrequency(seconds=10))
+        return IntervalTrigger(callback, frequency=UpdateFrequency(milliseconds=500))
 
     def __init__(
         self,
@@ -44,10 +44,8 @@ class PatternApp(DisplayItem):
         for col in range(1, columns + 1):
             odd_value = col % 2 == 1
             if fill_odd and odd_value:
-                self.logger.info(f"Filling {(row, col)}")
                 output[(row, col)] = fill_value
             if not fill_odd and not odd_value:
-                self.logger.info(f"Filling {(row, col)}")
                 output[(row, col)] = fill_value
         return output
             
@@ -77,5 +75,6 @@ class PatternApp(DisplayItem):
         flaps.update(row3)
 
         self._odd = not self._odd
+        self.logger.info("Update sent")
         flaps = helper.default_fill(fill_value=0, incoming_values=flaps)
         return DisplayItemUpdate(flaps=flaps, needs_resolving=False)

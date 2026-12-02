@@ -50,7 +50,7 @@ class DisplayItem(PlaylistItem):
         self.params = self._filter_params(params)
 
         if isinstance(self._trigger, PollingTrigger):
-            self._trigger.add_evaulation(self.should_update)
+            self._trigger.add_evaluation(self.should_update)
 
     @classmethod
     @abstractmethod

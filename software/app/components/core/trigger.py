@@ -9,6 +9,9 @@ from typing import Callable, Optional
 
 from .timing import TimeStatus, UpdateFrequency
 
+_UNSET_EVALUATION = object()
+
+
 class Trigger(ABC):
     """Define when a callback may run without knowing what that callback does.
 
@@ -285,16 +288,21 @@ class PollingTrigger(IntervalTrigger):
         self,
         callback: Callable[[], None],
         frequency: UpdateFrequency,
+        evaluation: Optional[Callable[[], bool]] = _UNSET_EVALUATION,
         cooldown: Optional[UpdateFrequency] = None,
     ) -> None:
         super().__init__(callback, frequency)
+        if evaluation is _UNSET_EVALUATION:
+            evaluation = None
+        elif not callable(evaluation):
+            raise TypeError("evaluation must be callable")
         if cooldown is not None:
             if not isinstance(cooldown, UpdateFrequency):
                 raise TypeError("cooldown must be an UpdateFrequency or None")
             if not math.isfinite(cooldown.interval) or cooldown.interval <= 0:
                 raise ValueError("cooldown interval must be positive and finite")
 
-        self._evaluation = None
+        self._evaluation = evaluation
         self._cooldown = cooldown
         self._cooldown_status: Optional[TimeStatus] = None
 

@@ -190,6 +190,18 @@ class TestIntervalTrigger(unittest.TestCase):
         self.trigger.start()
         self.assertTrue(self.trigger.is_active)
 
+    def test_milliseconds_are_included_in_frequency_interval(self) -> None:
+        frequency = UpdateFrequency(minutes=1, seconds=5, milliseconds=250)
+        trigger = IntervalTrigger(self.callback, frequency=frequency)
+
+        trigger.start()
+        self.assertEqual(self.timers[-1].interval, 65.25)
+
+        frequency.milliseconds = 750
+        trigger.stop()
+        trigger.start()
+        self.assertEqual(self.timers[-1].interval, 65.75)
+
 
 class TestIntervalTriggerThreads(unittest.TestCase):
     def test_real_timers_repeat_and_callback_can_stop(self) -> None:

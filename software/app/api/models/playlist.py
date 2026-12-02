@@ -4,18 +4,19 @@ from typing import Any, Dict, List, Optional
 
 from app.components.core.timing import UpdateFrequency
 from app.components.display.display_item import DisplayItem
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class FrequencyModel(BaseModel):
-    minutes: int
-    seconds: int
+    minutes: int = Field(default=0, ge=0)
+    seconds: int = Field(default=0, ge=0, le=59)
+    milliseconds: int = Field(default=0, ge=0, le=999)
 
     def to_update_frequency(self) -> UpdateFrequency:
-        return UpdateFrequency(minutes=self.minutes, seconds=self.seconds)
+        return UpdateFrequency(minutes=self.minutes, seconds=self.seconds, milliseconds=self.milliseconds)
 
     def to_dict(self) -> Dict[str, int]:
-        return {"minutes": self.minutes, "seconds": self.seconds}
+        return {"minutes": self.minutes, "seconds": self.seconds, "milliseconds": self.milliseconds}
 
 
 class AddItemRequest(BaseModel):
