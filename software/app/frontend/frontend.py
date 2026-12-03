@@ -57,10 +57,13 @@ async def read_apps(request: Request):
 async def read_apps(request: Request):
     return _render(request, "playlist.html", active="playlist")
 
-@router.get("/modules")
-async def read_apps(request: Request):
-    return _render(request, "modules.html", active="modules")
+@router.get("/flaps")
+async def read_flaps(request: Request):
+    return _render(request, "flaps.html", active="flaps")
 
+@router.get("/modules")
+async def read_modules(request: Request):
+    return _render(request, "modules.html", active="modules")
 
 @router.get("/calibration")
 async def read_calibration(request: Request):

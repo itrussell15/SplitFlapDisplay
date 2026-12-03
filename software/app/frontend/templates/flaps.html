@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Flaps{% endblock %}
+{% block page_title %}Flaps{% endblock %}
+
+{% block content %}
+<div class="section-label">Flaps</div>
+<div class="flap-container"></div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="/static/flaps.js?v={{ static_version }}"></script>
+{% endblock %}
