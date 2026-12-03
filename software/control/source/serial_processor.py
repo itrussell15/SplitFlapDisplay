@@ -32,45 +32,52 @@ class SerialControl:
         if value < 0:
             raise ValueError("Value must be non-negative")
         self._timeout = value
+        if getattr(self, "connection", None) is not None:
+            self.connection.timeout = value
 
     def connect(self):
-        """Attempts to open the serial port."""
+        """Open the serial port and raise a useful exception on failure."""
         try:
             self.connection = serial.Serial(
                 port=self.port, baudrate=self.baudrate, timeout=self.timeout
             )
-            self.logger.debug(f"✅ Connected to {self.port}")
-        except serial.SerialException as e:
-            self.logger.debug(f"❌ Error connecting to {self.port}: {e}")
+            self.logger.info("Connected to serial port %s", self.port)
+        except serial.SerialException as exc:
+            self.connection = None
+            message = f"Unable to connect to serial port '{self.port}': {exc}"
+            self.logger.error(message)
+            raise serial.SerialException(message) from exc
+
+    def _require_connection(self) -> serial.Serial:
+        if self.connection is None or not self.connection.is_open:
+            raise ConnectionError(f"Serial port '{self.port}' is not connected")
+        return self.connection
 
     def send(self, message: bytes):
         """Encodes and sends a string to the bus."""
-        if self.connection and self.connection.is_open:
-            # Adding a newline is common practice for serial commands
-            self.connection.write(message)
-            self.logger.debug(f"TX -> {message}")
-        else:
-            self.logger.debug("⚠️ Not connected. Cannot send.")
+        connection = self._require_connection()
+        connection.write(message)
+        self.logger.debug(f"TX -> {message}")
 
     def read(self, size: int = 1) -> Optional[bytes]:
         """Reads a line from the bus and decodes it."""
-        if self.connection and self.connection.is_open:
-            line = self.connection.read(size)
-            if line:
-                self.logger.debug(f"RX <- {line}")
-                return line
-        return None
+        connection = self._require_connection()
+        line = connection.read(size)
+        if line:
+            self.logger.debug(f"RX <- {line}")
+        return line or None
 
     def read_packet(
         self, start_value: bytes, end_value: bytes, size: int
     ) -> Optional[bytes]:
+        connection = self._require_connection()
         buffer = bytes()
         data = end_value
         start_time = time.time()
         timed_out = False
         while not timed_out:
-            if self.connection.in_waiting >= size:
-                data = self.connection.read()
+            if connection.in_waiting >= size:
+                data = connection.read()
                 if data == start_value:
                     break
             time_delta = time.time() - start_time
@@ -83,16 +90,15 @@ class SerialControl:
 
         buffer += data
         for _ in range(size - 2):
-            byte_read = self.connection.read()
+            byte_read = connection.read()
             buffer += byte_read
 
-        data = self.connection.read()
+        data = connection.read()
         if data != end_value:
             self.logger.warning(f"Malformed Packet: {buffer} + {data}")
             self.bad_packets.append(buffer + data)
             return buffer + data
-        else:
-            buffer += data
+        buffer += data
 
         self.logger.debug(f"Packet received: {buffer}")
         return buffer
@@ -105,15 +111,15 @@ class SerialControl:
 
     @property
     def is_data_waiting(self) -> bool:
-        if not self.connection:
-            raise ConnectionError(f"{self.port} not connected")
-        return self.connection.in_waiting > 0
-    
+        connection = self._require_connection()
+        return connection.in_waiting > 0
+
     @property
     def data_waiting_size(self) -> int:
         if not self.is_data_waiting:
             return 0
-        return self.connection.in_waiting
+        connection = self._require_connection()
+        return connection.in_waiting
 
 
 class SerialProcessor(ABC, SerialControl):
