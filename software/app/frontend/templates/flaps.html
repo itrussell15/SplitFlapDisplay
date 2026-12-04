@@ -4,10 +4,39 @@
 {% block page_title %}Flaps{% endblock %}
 
 {% block content %}
-<div class="section-label">Flaps</div>
-<div class="flap-container"></div>
+<div class="section-label">Flap Management</div>
+<div class="flap-container">
+</div>
 {% endblock %}
 
-{% block scripts %}
+{% block scripts %} `
   <script type="module" src="/static/flaps.js?v={{ static_version }}"></script>
 {% endblock %}
+
+>
+  <!-- <div class="section-card section-card-flap">
+    <div class="flap-data" id="position">
+      <div id="header">Position</div>
+      <div id="body">
+        1
+      </div>
+    </div>
+    <div class="flap-data">
+      <div id="header">Key</div>
+      <div id="body">
+        <input id="flap-key">
+      </div>
+    </div>
+    <div class="flap-data">
+      <div id="header">Glyph</div>
+      <div id="body">
+        <input id="flap-glyph">
+      </div>
+    </div>
+    <div class="flap-data">
+      <div id="header">Color</div>
+      <div id="body">
+        <input type="color" id="flap-color" name="flap-color" value="#ff9a1e" aria-label="Flap color">
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-save">SAVE</button> -->

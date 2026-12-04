@@ -28,7 +28,13 @@ class FlapsByKey(BaseModel):
     num_flaps: int
     flaps: Dict[str, FlapData]
 
+
 class FlapUpdateRequest(BaseModel):
-    position: int
-    character: str
+    position: int   
+    key: str
+    glyph: str
     color_hex: str
+
+class FlapAliasRequest(BaseModel):
+    position: int
+    alias: str

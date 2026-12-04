@@ -310,7 +310,7 @@ class Connection(DatabaseConnection):
             (key.upper(),)
         ).fetchall()
         if not row:
-            return exception_response(f"{key} was not associated with a flap")
+            raise DatabaseError(f"{key} was not associated with a flap")
 
         flaps = self._flap_query_to_flap_data(row)
         if len(flaps) > 1:
@@ -342,7 +342,7 @@ class Connection(DatabaseConnection):
         )
         self._connection.commit()
 
-    def get_flap_aliases(self, position: int) -> None:
+    def get_flap_aliases_by_position(self, position: int) -> List[str]:
         self._ensure_connection()
         aliases = self._cursor.execute(
             f"""
@@ -353,6 +353,24 @@ class Connection(DatabaseConnection):
             (position, )
         ).fetchall()
         return aliases
+
+    def get_flap_keys(self) -> List[str]:
+        flap_data = self.get_flaps()
+        return [i.key  for i in flap_data.flaps.values()]
+    
+    def get_flap_glyphs(self) -> List[str]:
+        flap_data = self.get_flaps()
+        return [i.glyph  for i in flap_data.flaps.values()]
+
+    def get_flap_aliases(self) -> List[str]:
+        self._ensure_connection()
+        aliases = self._cursor.execute(
+            f"""
+            SELECT alias  
+            FROM {self.FLAP_ALIAS_TABLE}
+            """,
+        ).fetchall()
+        return [i[0] for i in aliases]
 
     def _flap_query_to_flap_data(self, query_response: List[Any]) -> Dict[int, FlapData]:
         flaps = {}
@@ -380,7 +398,6 @@ class Connection(DatabaseConnection):
                         UNIQUE
                         CHECK (length(trim(key)) > 0),
                     glyph TEXT NOT NULL
-                        UNIQUE
                         CHECK (length(glyph) > 0), 
                     color_hex TEXT NOT NULL DEFAULT '#FFFFFF'
                         CHECK (
