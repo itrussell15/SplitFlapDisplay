@@ -7,6 +7,22 @@
 <div class="section-label">Flap Management</div>
 <div class="flap-container">
 </div>
+
+<div id="flap-alias-popup" class="modal-overlay" aria-hidden="true">
+  <div class="modal-panel modal-flap-alias" role="dialog" aria-modal="true" aria-labelledby="flap-alias-popup-title">
+    <button type="button" class="modal-close" aria-label="Close popup">×</button>
+    <h2 id="flap-alias-popup-title">Flap Aliases</h2>
+    <div class="modal-content" id="flap-alias-popup-content">
+      <div>Manage aliases for this flap.</div>
+    </div>
+
+    <div class="modal-actions">
+      <input>
+      <button type="button" class="btn btn-secondary btn-save">NEW</button>
+      <button type="button" class="btn btn-secondary modal-close-btn">CLOSE</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %} `

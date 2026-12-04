@@ -102,6 +102,19 @@ function createFlapData(data_type, data_value){
     return card;
 }
 
+function flapAlias(section) {
+    const position = section.dataset.position;
+    const description = document.getElementById("flap-alias-popup-content");
+
+    if (description) {
+        description.textContent = `Manage aliases for flap at position ${position}.`;
+    }
+
+    
+
+    window.openPopup("flap-alias-popup");
+}
+
 function updateFlapInformation(section) {
     console.log(`Position ${section.dataset.position} requested an update`);
 
