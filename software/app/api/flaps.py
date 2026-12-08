@@ -110,18 +110,41 @@ def get_flap_data_by_key(key: str, database=Depends(get_database)):
 
 @router.post("/alias", response_model=FlapData)
 def add_flap_alias(request: FlapAliasRequest, database=Depends(get_database)):
+    if not database.flap_positions_initialized():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Flap posiitons not initialized",
+        )
+    
     with database.connect() as db:
         for fetch_function in [db.get_flap_keys, db.get_flap_glyphs, db.get_flap_aliases]:
             if request.alias in fetch_function():
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Unable to add alias {request.alias} as this is already in use",
+                    detail=f"Unable to add alias {request.alias} as this is already in use at position {request.position}",
                 )
 
         db.add_flap_alias(position=request.position, alias=request.alias)
         return db.get_flap_data_by_position(request.position)
 
 @router.delete("/alias", response_model=FlapData)
-def add_flap_alias(request: FlapAliasRequest, database=Depends(get_database)):
-    pass
+def remove_flap_alias(request: FlapAliasRequest, database=Depends(get_database)):
+    if not database.flap_positions_initialized():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Flap posiitons not initialized",
+        )
+
+    with database.connect() as db:
+        if request.alias.upper() not in db.get_flap_aliases_by_position(request.position):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"{request.alias} not found at position {request.position}",
+            )
+
+        db.delete_flap_alias(request.alias.upper())
+        flap_data = db.get_flap_data_by_position(request.position)
+    
+    return flap_data
+
 

@@ -753,6 +753,44 @@ body {
   gap: 16px;
 }
 
+.section-card-alias {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.alias-section-label {
+  flex: 1;
+  font-size: 1.5rem;
+}
+
+.alias-section-delete {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  transition: opacity 0.15s ease, visibility 0.15s ease, background 0.15s ease;
+}
+
+.alias-section-card:hover .alias-section-delete,
+.alias-section-delete:focus-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.alias-section-delete:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
 .app-icon-container {
   width: 72px;
   height: 72px;

@@ -342,6 +342,19 @@ class Connection(DatabaseConnection):
         )
         self._connection.commit()
 
+    def delete_flap_alias(self, alias: str) -> None:
+        self._ensure_connection()
+        self.logger.info(f"Removing the alias {alias}")
+        self._cursor.execute(
+            f"""
+            DELETE
+            FROM {self.FLAP_ALIAS_TABLE}
+            WHERE alias = ?
+            """,
+            (alias,)
+        )
+        self._connection.commit()
+
     def get_flap_aliases_by_position(self, position: int) -> List[str]:
         self._ensure_connection()
         aliases = self._cursor.execute(
@@ -352,7 +365,7 @@ class Connection(DatabaseConnection):
             """,
             (position, )
         ).fetchall()
-        return aliases
+        return [i[0] for i in aliases]
 
     def get_flap_keys(self) -> List[str]:
         flap_data = self.get_flaps()

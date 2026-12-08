@@ -25,9 +25,7 @@ async function loadFlapData(){
     }
 
     flapValues.forEach((flap) => {
-        console.log(`Creating flap for ${flap.key}`);
         const section = buildFlapSection(flap);
-
         container.appendChild(section);
     });
 } 
@@ -68,7 +66,6 @@ function buildFlapSection(flap_object) {
 }
 
 function createFlapData(data_type, data_value){
-    // <div class="flap-data" id="position"></div>
     const card = document.createElement("div");
     card.className = "flap-data";
     card.id = data_type;
@@ -104,15 +101,113 @@ function createFlapData(data_type, data_value){
 
 function flapAlias(section) {
     const position = section.dataset.position;
-    const description = document.getElementById("flap-alias-popup-content");
 
-    if (description) {
-        description.textContent = `Manage aliases for flap at position ${position}.`;
+    const aliasRequest = fetch(
+        `/api/v1/flaps/position/${position}`
+    ).then(
+        async (res) => {
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(data.detail || `Update failed (HTTP ${res.status})`, "error");
+                return;
+            }
+            fillAliasesPopup(position, data.aliases);
+        }
+    );
+
+    const addButton = document.getElementById("new-alias-button");
+    addButton.onclick = () => addFlapAlias(position);
+    window.openPopup("flap-alias-popup");
+}
+
+function fillAliasesPopup(position, alias_data){
+    const content = document.getElementById("flap-alias-popup-content");
+    content.replaceChildren();
+
+    if (alias_data.length === 0)
+    {
+        content.textContent = `No aliases found for position ${position}.`;
+        return;
     }
 
-    
+    alias_data.forEach(item => {
+        console.log(`Create section for ${item}`);
+        const section = document.createElement("div");
+        section.className = "section-card section-card-alias alias-section-card";
 
-    window.openPopup("flap-alias-popup");
+        const label = document.createElement("span");
+        label.className = "alias-section-label";
+        label.textContent = item;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "alias-section-delete";
+        deleteButton.setAttribute("aria-label", `Delete alias ${item}`);
+
+        const icon = document.createElement("i");
+        icon.className = "fa-regular fa-trash-can";
+        icon.setAttribute("aria-hidden", "true");
+        deleteButton.appendChild(icon);
+
+        deleteButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            removeFlapAlias(position, item);
+        });
+
+        section.appendChild(label);
+        section.appendChild(deleteButton);
+        content.appendChild(section);
+    });
+
+}
+
+function addFlapAlias(position) {
+    console.log(`Adding flap alias for ${position}`);
+    const aliasInput = document.getElementById("flap-alias-input");
+
+    const addRequest = fetch(
+        `/api/v1/flaps/alias`, {
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        body: JSON.stringify({
+            position: Number(position),
+            alias: aliasInput.value
+        }),
+    }).then(
+        async (res) => {
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(data.detail || `Update failed (HTTP ${res.status})`, "error");
+                return;
+            }
+            fillAliasesPopup(position, data.aliases);
+            showToast(`Added alias ${aliasInput.value.toUpperCase()} to position ${position}`);
+            aliasInput.value = "";
+        }
+    );
+}
+
+async function removeFlapAlias(position, alias) {
+    try {
+        const response = await fetch("/api/v1/flaps/alias", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ position: Number(position), alias }),
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            showToast(data.detail || `Could not delete alias ${alias}`, "error");
+            return;
+        }
+
+        showToast(`Deleted alias ${alias}`);
+        fillAliasesPopup(position, data.aliases ?? []);
+    } catch (error) {
+        console.error("Failed to delete flap alias:", error);
+        showToast("Connection error", "error");
+    }
 }
 
 function updateFlapInformation(section) {
