@@ -82,7 +82,7 @@ DEFAULT_FLAPS: List[Tuple[str, str]] = [
 ]
 
 
-def main() -> int:
+def seed_default() -> int:
 
     logger = logging.getLogger("DatabaseStartup")
     NUM_FLAPS = int(utils.get_env_var("DISP_NUM_FLAPS"))
