@@ -14,6 +14,7 @@ from app.components.core.app_loader import AppLoader
 from app.components.core.flap_resolver import FlapResolver
 from app.components.display.playlist import DisplayPlaylist
 from app.components.database.split_flap_database import SplitFlapDatabase
+import app.components.database.seed_default_flaps as db_seed 
 from app.components.display.display_item import DisplayItem
 import utils
 
@@ -36,7 +37,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.database = SplitFlapDatabase(DATABASE_PATH, NUM_FLAPS)
     app.state.database.init()
     if not app.state.database.flap_positions_initialized():
-        logger.warning("Flap positions are not initialized.")
+        logger.warning("Flap positions are not initialized. Creating defaults")
+        db_seed.seed_default()
+
     
     with app.state.database.connect() as db:
         app.state.resolver = FlapResolver(list(db.get_flaps().flaps.values()))

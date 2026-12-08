@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 
 import os
+import sys
 from typing import List, Tuple
-
+import logging
 import requests
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+print(sys.path)
+from app.components.database.split_flap_database import SplitFlapDatabase
+import utils
 
 WHITE = "#FFFFFF"
 
@@ -76,35 +83,38 @@ DEFAULT_FLAPS: List[Tuple[str, str]] = [
 
 
 def main() -> int:
-    api_base = os.environ.get("API_BASE_URL", "http://localhost:8111/api/v1")
-    endpoint = f"{api_base.rstrip('/')}/flaps/"
 
-    if len(DEFAULT_FLAPS) != 64:
-        raise ValueError(f"Expected 64 default flap definitions, got {len(DEFAULT_FLAPS)}")
+    logger = logging.getLogger("DatabaseStartup")
+    NUM_FLAPS = int(utils.get_env_var("DISP_NUM_FLAPS"))
+    DB_PATH = utils.get_env_var("DISP_DB")
 
-    print(f"Posting {len(DEFAULT_FLAPS)} default flap definitions to {endpoint}")
+    utils.create_logger()
 
-    for position, (key, glyph) in enumerate(DEFAULT_FLAPS):
-        payload = {
-            "position": position,
-            "key": key,
-            "glyph": glyph,
-            "color_hex": WHITE,
-        }
-        try:
-            response = requests.post(endpoint, json=payload, timeout=10)
-            if response.status_code not in (200, 201):
-                if response.status_code in (400, 409, 422):
-                    response = requests.put(endpoint, json=payload, timeout=10)
-                if response.status_code not in (200, 201):
-                    print(f"Failed at position {position}: {response.status_code} - {response.text}")
-                    response.raise_for_status()
-            print(f"{position:02d}: {key} -> {glyph!r} :: {response.status_code}")
-        except Exception as exc:
-            print(f"Error at position {position}: {exc}")
-            return 1
+    logger.info(f"Creating {len(DEFAULT_FLAPS)} default flap definitions in {DB_PATH}")
+    database = SplitFlapDatabase(database_file=DB_PATH, num_flaps=NUM_FLAPS)
+    if database.flap_positions_initialized():
+        logger.info("Flap table already initialized, exiting...")
+        return 
 
-    print("All default flaps sent successfully.")
+    if len(DEFAULT_FLAPS) != NUM_FLAPS:
+        raise ValueError(f"Expected {NUM_FLAPS} default flap definitions, got {len(DEFAULT_FLAPS)}")
+    
+    with database.connect() as db:
+        for position, (key, glyph) in enumerate(DEFAULT_FLAPS):
+            payload = {
+                "position": position,
+                "key": key,
+                "glyph": glyph,
+                "color_hex": WHITE,
+            }
+            try:
+                logger.info(f"Adding {key} to {position}")
+                db.add_flap(**payload)
+            except Exception as exc:
+                logger.error(f"Error at position {position}: {exc}")
+                return 1
+
+    logger.info("All default flaps sent successfully.")
     return 0
 
 
@@ -112,5 +122,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except KeyboardInterrupt:
-        print("\nInterrupted by user")
+        logger.warning("\nInterrupted by user")
         raise SystemExit(130)

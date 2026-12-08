@@ -146,5 +146,3 @@ def remove_flap_alias(request: FlapAliasRequest, database=Depends(get_database))
         flap_data = db.get_flap_data_by_position(request.position)
     
     return flap_data
-
-
