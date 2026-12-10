@@ -128,3 +128,8 @@ class TimeStatus:
             "remaining": self.remaining,
             "elapsed": self.elapsed,
         }
+
+    @property
+    def is_active(self) -> bool:
+        now = time.time()
+        return now > self.start and now < self.end

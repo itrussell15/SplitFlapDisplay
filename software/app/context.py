@@ -19,7 +19,7 @@ from app.components.display.display_item import DisplayItem
 import utils
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("Context")
 VARS = utils.get_all_env_vars()
 
 ROWS = utils.Range(1, int(VARS["DISP_MAX_ROWS"]))
@@ -40,7 +40,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.warning("Flap positions are not initialized. Creating defaults")
         db_seed.seed_default()
 
-    
     with app.state.database.connect() as db:
         app.state.resolver = FlapResolver(list(db.get_flaps().flaps.values()))
 
@@ -57,6 +56,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     paths = get_app_paths()
     app.state.app_loader = AppLoader(DisplayItem, sources=paths)
     
+    # Playlist
     app.state.playlist = DisplayPlaylist()
     app.state.playlist.add_display_info(app.state.display.info)
     app.state.playlist.add_resolve_function(app.state.resolver.for_display)

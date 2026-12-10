@@ -18,6 +18,8 @@ fi
 tmux new-session -d -s "$SESSION_NAME" -n "usb"
 tmux send-keys -t "$SESSION_NAME:usb" "cd '$SOFTWARE_DIR' && socat -d -d PTY,link=/tmp/vcom_host,raw,echo=0 PTY,link=/tmp/vcom_firmware,raw,echo=0" C-m
 
+sleep 3
+
 tmux new-window -t "$SESSION_NAME" -n "firmware"
 tmux send-keys -t "$SESSION_NAME:firmware" "cd '$SOFTWARE_DIR' && python3 control/mock/mock_drive_firmware.py" C-m
 

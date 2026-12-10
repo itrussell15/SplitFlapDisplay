@@ -72,15 +72,14 @@ def playlist_active(playlist=Depends(get_playlist)):
 @router.post("/start", response_model=EntryResponse)
 def start_playlist(playlist=Depends(get_playlist)):
     logger.info("Starting playlist")
-    # try:
-    playlist.start()
-    # except Exception as e:
-    #     raise HTTPException(
-    #         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-    #         detail=f"Error occurred starting playlist: {str(e)}",
-    #     )
+    try:
+        playlist.start()
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error occurred starting playlist: {str(e)}",
+        )
     return entry_response(index=playlist.current_index, entry=playlist.current_entry)
-
 
 @router.post("/stop", response_model=EntryResponse)
 def stop_playlist(playlist=Depends(get_playlist)):
@@ -93,7 +92,6 @@ def stop_playlist(playlist=Depends(get_playlist)):
             detail=f"Error occurred stopping playlist: {str(e)}",
         )
     return entry_response(index=playlist.current_index, entry=playlist.current_entry)
-
 
 @router.get("/playlist", response_model=PlaylistResponse)
 def get_current_playlist(playlist=Depends(get_playlist)):
@@ -110,7 +108,6 @@ def get_current_playlist(playlist=Depends(get_playlist)):
         ),
         entries=entries,
     )
-
 
 @router.post("/add")
 def add_playlist_item(
@@ -160,7 +157,6 @@ def add_playlist_item(
         "uuid": entry.uuid,
         "duration": duration,
     }
-
 
 @router.delete("/delete/{entry_uuid}")
 def remove_playlist_entry(entry_uuid: str, playlist=Depends(get_playlist)):
