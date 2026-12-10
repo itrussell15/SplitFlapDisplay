@@ -43,6 +43,9 @@ def get_env_path(var: str, fail_if_missing: bool = True) -> str:
 def get_database_path() -> str:
     return get_env_path("DISP_DB", fail_if_missing=False)
 
+def get_tz() -> str:
+    return get_env_var("TZ", default="America/Los_Angeles")
+
 def get_all_env_vars() -> Dict[str, str]:
     output: Dict[str, str] = {}
     VARS = [

@@ -16,4 +16,4 @@ ENV PORT=8111
 EXPOSE 8111
 
 ENTRYPOINT ["/software/docker-entrypoint.sh"]
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8111"]
+CMD ["uvicorn", "app.main:app", "--env-file", "/software/.env.example", "--host", "0.0.0.0", "--port", "8111"]

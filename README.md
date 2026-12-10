@@ -4,6 +4,47 @@ Forked from [Adam G Makes - SplitFlapDisplay](https://github.com/adamgmakes/spli
 
 ![Landing Page Image](docs/images/home-page-screenshot.png)
 
+## Getting Started
+### Docker
+The easiest way to start this app is via [Docker](https://www.docker.com/). If you don't have [docker installed](https://www.docker.com/get-started/), you will have to do so first. I personally, prefer to use something like [Portainer](https://www.portainer.io/) to manage my docker containers.
+
+#### CLI
+```
+docker run -d \
+  --name split-flapp \
+  --restart unless-stopped \
+  -p 8111:8111 \
+  --device=/dev/ttyUSB0:/dev/ttyUSB0 \
+  -e DISP_USB_PORT=/dev/ttyUSB0 \
+  itrussell15/split-flapp:latest
+```
+
+#### Compose
+Compose file
+```
+services:
+  split-flapp:
+    image: itrussell15/split-flapp:latest
+    container_name: split-flapp
+    restart: unless-stopped
+    ports:
+      - "8111:8111"
+    volumes:
+      - ./data:/app/data # Persists SQLite DB, schedules, and config on your host
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    environment:
+      # Override any default ENV values here
+      - TZ=America/Los_Angeles
+      - DISP_USB_PORT="/dev/ttyUSB0"
+      - DISP_DB=/app/data/split-flapp.db
+```
+Start the container
+```
+docker compose -f <compose-file.yml> up 
+```
+
+
 ## Background
 I had long been obsessed with split flap displays, but the price point for something like a [Vestaboard](https://www.vestaboard.com/note) made it feel not feasible for some decor in my house. So I decided to spend more money AND time on it by trying to make it myself.
 
@@ -154,15 +195,8 @@ See more details about the communication in [firmware section](firmware/drive_fi
 - Send a "queuing" command that will tell which position the module should move to when it receives the go-ahead, and then broadcast a move command to all modules.
   - This doesn't get around the communication latency, but it will make all the modules synchronized and moving at the same time.
 
-## Idea Wishlist
-I am storing ideas of things that I would like to do at some point here for reference.
-
-- [ ] Create a dockerized app that is web-accessible and can control the display
-- [ ] Create "mock" hardware that will allow people to develop on the system without needing access to hardware
-
 ## App Integration Ideas
 - Sound Transit 
-- Stock Tickers 
 
 ## License
 

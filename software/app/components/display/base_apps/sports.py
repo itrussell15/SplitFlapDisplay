@@ -18,6 +18,7 @@ from app.components.display.display_item import (
     DisplayItemUpdate,
 )
 from control.source.display_controller import DisplayInfo
+import utils
 
 
 @dataclass(kw_only=True)
@@ -87,7 +88,7 @@ class EspnRequester:
         def get_teams(self):
             return self._request(f"{self.url}/teams")
     
-    def __init__(self, timezone: ZoneInfo = ZoneInfo("America/Los_Angeles")) -> None:
+    def __init__(self, timezone: ZoneInfo = ZoneInfo(utils.get_tz())) -> None:
         self._sports = {
             "NCAA": self.SportHandler(url=f"{self.BASE_URL}/football/college-football", timezone=timezone),
             "NHL": self.SportHandler(url=f"{self.BASE_URL}/hockey/nhl", timezone=timezone),
