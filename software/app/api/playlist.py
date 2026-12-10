@@ -75,6 +75,7 @@ def start_playlist(playlist=Depends(get_playlist)):
     try:
         playlist.start()
     except Exception as e:
+        logger.error(str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error occurred starting playlist: {str(e)}",
