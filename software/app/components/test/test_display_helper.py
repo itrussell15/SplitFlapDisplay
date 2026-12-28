@@ -39,7 +39,7 @@ class TestDisplayHelper(unittest.TestCase):
         self.assertEqual(result[(2, 5)], "BLANK")
 
     def test_center_rows(self):
-        helper = DisplayHelper(DisplayInfo(rows=3, columns=5, modules=[]))
+        helper = DisplayHelper(DisplayInfo(rows=3, columns=5, num_flaps=64, modules=[]))
 
         result = helper.center_rows(["A", "BC", ""])
 
@@ -47,6 +47,13 @@ class TestDisplayHelper(unittest.TestCase):
         self.assertEqual(result[(2, 2)], "B")
         self.assertEqual(result[(2, 3)], "C")
         self.assertTrue(all(result[(3, col)] == "BLANK" for col in range(1, 6)))
+
+        result = helper.center_rows(["A", "BC"], start_row=2)
+        self.assertEqual(result[(2, 3)], "A")
+        self.assertEqual(result[(3, 2)], "B")
+        self.assertEqual(result[(3, 3)], "C")
+
+
 
     def test_weather_unit_configuration(self):
         from app.components.display.base_apps.weather import TemperatureApp
@@ -98,6 +105,13 @@ class TestDisplayHelper(unittest.TestCase):
 
         self.assertEqual(text, "72DEGREEF")
 
+    def test_split_and_center(self):
+
+        value = "10th Ave & Miller Street"
+        helper = DisplayHelper(DisplayInfo(rows=3, columns=15, num_flaps=64, modules=[]))
+        
+        result = helper.split_and_center(value, 2)
+        print(result)
 
 if __name__ == "__main__":
     unittest.main()

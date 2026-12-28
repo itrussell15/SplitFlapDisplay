@@ -67,15 +67,14 @@ REQUEST_URL = "https://api.openweathermap.org/data/4.0/onecall/current?lat={lat}
 
 class TemperatureApp(DisplayItem):
 
+    # TODO Random Update with this information? - https://openweathermap.org/api/one-call-4?collection=one_call#daily
+
     description = "Weather App that pulls data from Open Weather Map"
     app_image = "static/images/temperature-icon.png"
 
-    # TODO Add rate limiter?
-    # TODO Add env variable for API key?
-
     @classmethod
     def trigger_factory(cls, callback: Callable[[], None]) -> Trigger:
-        return IntervalTrigger(callback, frequency=UpdateFrequency(seconds=60))
+        return IntervalTrigger(callback, frequency=UpdateFrequency(minutes=1))
 
     def __init__(
         self,

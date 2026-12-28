@@ -61,6 +61,9 @@ def update_flap(request: FlapUpdateRequest, database=Depends(get_database)):
         )
 
     logger.info("Searching for existing key")
+
+    # TODO Allow color/display value changes only
+    # https://github.com/itrussell15/SplitFlapDisplay/issues/4
     try:
         with database.connect() as db:
             flap_data = db.get_flap_data_by_key(request.key)

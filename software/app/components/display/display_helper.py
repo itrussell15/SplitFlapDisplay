@@ -9,6 +9,7 @@ class DisplayRenderError(Exception):
     def __init__(self, error: str) -> None:
         super().__init__(error)
 
+
 class DisplayHelper:
 
     def __init__(
@@ -76,15 +77,45 @@ class DisplayHelper:
 
         return output
 
-    def center_rows(self, rows: List[str], fill_value: str = "BLANK") -> Dict[Tuple[int, int], str]:
+    def split_and_center(self, text: str, num_rows: int, split_char: str = " ", start_row: int = 1) -> Dict[Tuple[int, int], str]:
+        chunks = [chunk for chunk in text.split(split_char) if chunk]
+        if not chunks:
+            return {}
+
+        lines: List[str] = []
+        current_line = ""
+        for chunk in chunks:
+            if not chunk:
+                continue
+            
+            if len(chunk) > self._info.columns:
+                raise DisplayRenderError(f"{chunk} too large to fit on single line ({len(chunk)} > {self._info.columns})")
+            
+            candidate = chunk + split_char
+            if len((current_line + candidate).strip()) <= self._info.columns:
+                current_line += candidate 
+            else:
+                lines.append(current_line.strip())
+                current_line = candidate
+
+        if current_line:
+            lines.append(current_line.strip())
+        print(f"Lines: {lines}")
+
+        if len(lines) > num_rows:
+            raise DisplayRenderError(f"Unable to render text on {num_rows}, {len(lines)} lines required")
+        
+        return self.center_rows(lines, start_row=start_row)
+
+    def center_rows(self, rows: List[str], fill_value: str = "BLANK", start_row: int = 1) -> Dict[Tuple[int, int], str]:
         if not isinstance(rows, list):
             raise TypeError(f"Expected rows to be list, got {type(rows).__name__}")
-        if len(rows) != self._info.rows:
-            raise ValueError(f"Num rows passed {len(rows)} doesn't match the {self._info.rows} found on display")
+        if start_row + len(rows) - 1 > self._info.rows:
+            raise DisplayRenderError(f"Too many rows passed in to render. {len(rows) + start_row - 1} requested, only {self._info.rows} available.")
 
         output: Dict[Tuple[int, int], str] = {}
         for row_offset, text in enumerate(rows):
-            output.update(self.center_row(text, row_offset + 1, fill_value))
+            output.update(self.center_row(text, row_offset + start_row, fill_value))
         return output
 
     def center_text(self, text: str) -> Dict[Tuple[int, int], str]:

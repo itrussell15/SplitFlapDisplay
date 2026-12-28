@@ -40,7 +40,7 @@ class UpdateFrequency:
                 raise ValueError(f"{name} must be greater than or equal to 0")
 
         if seconds > 59:
-            raise ValueError("Seconds must be between 0-59")
+            raise ValueError(f"Seconds must be between 0-59, not {seconds}")
         if milliseconds > 999:
             raise ValueError("Milliseconds must be between 0-999")
         if minutes == 0 and seconds == 0 and milliseconds == 0:
