@@ -95,11 +95,17 @@ class DisplayHelper:
             if len((current_line + candidate).strip()) <= self._info.columns:
                 current_line += candidate 
             else:
-                lines.append(current_line.strip())
+                line = current_line.strip()
+                if split_char != " ":
+                    line = line.removesuffix(split_char).rstrip()
+                lines.append(line)
                 current_line = candidate
 
         if current_line:
-            lines.append(current_line.strip())
+            line = current_line.strip()
+            if split_char != " ":
+                line = line.removesuffix(split_char).rstrip()
+            lines.append(line)
         print(f"Lines: {lines}")
 
         if len(lines) > num_rows:

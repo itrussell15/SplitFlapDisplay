@@ -113,5 +113,20 @@ class TestDisplayHelper(unittest.TestCase):
         result = helper.split_and_center(value, 2)
         print(result)
 
+    def test_split_and_center_removes_custom_delimiter_at_line_end(self):
+        helper = DisplayHelper(DisplayInfo(rows=3, columns=15, num_flaps=64, modules=[]))
+
+        result = helper.split_and_center("10TH AVE E & E MILLER ST", 2, split_char="&")
+        rendered_lines = [
+            "".join(
+                result[(row, column)]
+                for column in range(1, 16)
+                if result[(row, column)] != "BLANK"
+            ).strip()
+            for row in (1, 2)
+        ]
+
+        self.assertEqual(rendered_lines, ["10TH AVE E", "E MILLER ST"])
+
 if __name__ == "__main__":
     unittest.main()
