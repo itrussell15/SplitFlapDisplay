@@ -29,17 +29,25 @@ class DisplayHelper:
         
     def default_fill(
         self,
-        fill_value: Union[int, str],
+        fill_value: Optional[Union[int, str]] = None,
         incoming_values: Optional[Dict[Tuple[int, int], Union[int, str]]] = None,
     ) -> Dict[Tuple[int, int], Union[int, str]]:
         as_position = isinstance(fill_value, int)
         resolve_as = "position" if as_position else "key"
         self.logger.info(f'Default filling with {resolve_as}')
+        
+        if as_position:
+            value = self._default_position
+        else:
+            value = self._default_key
+        if fill_value is not None:
+            value = fill_value
+
         output = self._default_fill(
             skip_values=list(incoming_values.keys()) if incoming_values else None,
             rows=self._info.row_range,
             columns=self._info.column_range,
-            value=self._default_position if as_position else self._default_key
+            value=value
         )
         output.update(incoming_values)
         return output
@@ -77,7 +85,14 @@ class DisplayHelper:
 
         return output
 
-    def split_and_center(self, text: str, num_rows: int, split_char: str = " ", start_row: int = 1) -> Dict[Tuple[int, int], str]:
+    def split_and_center(
+        self,
+        text: str,
+        num_rows: int,
+        split_char: str = " ",
+        start_row: int = 1,
+        fill_value: str = "BLANK"
+    ) -> Dict[Tuple[int, int], str]:
         chunks = [chunk for chunk in text.split(split_char) if chunk]
         if not chunks:
             return {}
@@ -106,12 +121,11 @@ class DisplayHelper:
             if split_char != " ":
                 line = line.removesuffix(split_char).rstrip()
             lines.append(line)
-        print(f"Lines: {lines}")
 
         if len(lines) > num_rows:
             raise DisplayRenderError(f"Unable to render text on {num_rows}, {len(lines)} lines required")
         
-        return self.center_rows(lines, start_row=start_row)
+        return self.center_rows(lines, start_row=start_row, fill_value=fill_value)
 
     def center_rows(self, rows: List[str], fill_value: str = "BLANK", start_row: int = 1) -> Dict[Tuple[int, int], str]:
         if not isinstance(rows, list):

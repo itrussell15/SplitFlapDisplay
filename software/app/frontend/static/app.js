@@ -11,6 +11,7 @@ let activeCell = -1;
 let boardState = [];
 let flapElements = [];
 let selectedColor = null;
+const mobileBoardInput = document.getElementById("mobile-board-input");
 
 // ── Init ──
 
@@ -92,6 +93,9 @@ async function init() {
     buildGrid();
     buildColorPalette();
     buildLoadPopup();
+    if (mobileBoardInput) {
+      mobileBoardInput.addEventListener("input", handleMobileBoardInput);
+    }
     document.addEventListener("keydown", handleKeyDown);
   } catch (err) {
     console.error("Init failed:", err);
@@ -117,7 +121,12 @@ function buildGrid() {
       <div class="flap-half flap-bottom"><span class="flap-char"></span></div>
       <div class="flap-divider"></div>
     `;
-    mod.addEventListener("click", () => setActiveCell(i));
+    mod.addEventListener("click", () => {
+      setActiveCell(i);
+      if (window.matchMedia("(pointer: coarse)").matches) {
+        mobileBoardInput?.focus({ preventScroll: true });
+      }
+    });
     grid.appendChild(mod);
     flapElements.push(mod);
   }
@@ -205,6 +214,7 @@ function handleKeyDown(e) {
   }
 
   if (activeCell < 0) return;
+  if (e.target === mobileBoardInput && e.key.length === 1) return;
 
   if (e.key === "Backspace") {
     e.preventDefault();
@@ -251,17 +261,28 @@ function handleKeyDown(e) {
 
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
-    const ch = e.key;
-    const resolved = flapByCharacter.get(ch)
-      || flapByCharacter.get(ch.toUpperCase())
-      || flapByCharacter.get(ch.toLowerCase());
-
-    if (resolved) {
-      const glyph = String(resolved.glyph ?? resolved.key ?? resolved.character ?? " ");
-      flipTo(activeCell, glyph);
-      if (activeCell < boardState.length - 1) setActiveCell(activeCell + 1);
-    }
+    enterCharacter(e.key);
   }
+}
+
+function handleMobileBoardInput(event) {
+  const input = event.currentTarget;
+  for (const ch of input.value) {
+    enterCharacter(ch);
+  }
+  input.value = "";
+}
+
+function enterCharacter(ch) {
+  const resolved = flapByCharacter.get(ch)
+    || flapByCharacter.get(ch.toUpperCase())
+    || flapByCharacter.get(ch.toLowerCase());
+
+  if (!resolved) return;
+
+  const glyph = String(resolved.glyph ?? resolved.key ?? resolved.character ?? " ");
+  flipTo(activeCell, glyph);
+  if (activeCell < boardState.length - 1) setActiveCell(activeCell + 1);
 }
 
 // ── Color Palette ──

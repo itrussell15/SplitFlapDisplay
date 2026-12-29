@@ -135,7 +135,7 @@ class StopData:
 class OneBusAway:
 
     def __init__(self) -> None:
-        self._url = "https://api.pugetsound.onebusaway.org/api/where/{request_type}/1_{stop_id}.json?key={api_key}"
+        self._url = "https://api.pugetsound.onebusaway.org/api/where/{request_type}/{stop_id}.json?key={api_key}"
         
     def get_stop_schedule(self, stop_id: int) -> StopData:
         url = self._url.format(
@@ -177,7 +177,12 @@ class BusSchedule(DisplayItem):
     def update(self, display_info: DisplayInfo) -> DisplayItemUpdate:
         helper = DisplayHelper(display_info)
         data = self._oba.get_stop_schedule(self._stop_id)
-        flaps = helper.split_and_center(data.metadata.stop_name.upper(), num_rows=2, split_char="&")
+        flaps = helper.split_and_center(
+            data.metadata.stop_name.upper(),
+            num_rows=2,
+            split_char="&",
+            fill_value="WHITE"
+        )
         
         next_arrival = data.events.future()[0]
         time = next_arrival.formatted_arrival_time
@@ -190,7 +195,11 @@ class BusSchedule(DisplayItem):
         result = helper.center_row(
             time,
             row_value=3,
+            fill_value="WHITE"
         )
         flaps.update(result)
-
+        flaps = helper.default_fill(
+            fill_value="WHITE",
+            incoming_values=flaps
+        )
         return DisplayItemUpdate(flaps=flaps, needs_resolving=True)
