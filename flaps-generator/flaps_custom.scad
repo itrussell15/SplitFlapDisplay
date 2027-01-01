@@ -23,7 +23,7 @@ blackmargin = 3;
 grid_rows = 1;           // Number of rows (e.g., 4, 5, 6, 8)
 grid_cols = 1;           // Number of columns (e.g., 4, 5, 6, 8)
 
-start_char = 2;
+start_char = 50;
 
 // Character step - use 1 for all characters, 2 for every other character
 // Set to 2 to print half the flaps (e.g., chars 0, 2, 4...), then print again
@@ -40,13 +40,13 @@ y_spacing = 43;          // Vertical spacing (43mm is safe, 40mm is tight)
 // ============================================================================
 
 // Make the individual color layer
-//MakeFlaps(0);
+MakeFlaps(1);
 
 // Show Preview of all the flaps - NOT FOR PRINTING
 // PreviewFlaps();
 
 // Generate flaps for export
-MakeFlaps(1);
+// MakeFlaps(1);
 
 
 
@@ -66,7 +66,7 @@ chars = [
 "$", "&", "[", "]", "-", "+", "=", ":",  // 40-47
 "%",
 "'",
-"\u2709", // Message
+".",
 "\u2605", // Star
 "\u2600", // Sun 
 "\u2191", // Down Arrow
@@ -100,7 +100,7 @@ charYposOffset = [
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,  // 0-15: A-P (all centered)
     -3.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,  // 16: Q (descender), 17-31: R-Z, 0-5
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,  // 32-47: 6-9, ?, !, @, #, $, &, [, ], -, +, =, :
-    0,9,0,0,0,0,0,9,0,0,0,0,0,0,0,0   // 48-63: %, ', ", €, ", ↑, ↓, ₿, °, ☺, ., ♥, spaces
+    0,9,-15,0,0,0,0,9,0,0,0,0,0,0,0,0   // 48-63: %, ', ", €, ", ↑, ↓, ₿, °, ☺, ., ♥, spaces
     // 48:% 49:' 50:" 51:€ 52:" 53:↑ 54:↓ 55:₿ 56:° 57:☺ 58:. 59:♥ 60-63:spaces
 ];
 
